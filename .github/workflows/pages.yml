@@ -26,6 +26,16 @@ jobs:
           pip install --quiet pillow
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-dejavu-core >/dev/null
           bash build/assemble.sh 2>&1 | tee /tmp/build.log
+      - name: enable pages api
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -s -w '\nHTTP %{http_code}\n' -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages" \
+            -d '{"build_type":"workflow"}' | tee /tmp/pages-api.log
       - id: configure
         uses: actions/configure-pages@v5
         with:
@@ -51,6 +61,7 @@ jobs:
             echo "deploy=${{ steps.deployment.outcome }}"
             echo "page_url=${{ steps.deployment.outputs.page_url }}"
             tail -5 /tmp/build.log || true
+            echo ---pages-api---; cat /tmp/pages-api.log || true
             date -u +%FT%TZ
           } > .github/pages-status.txt
           git config user.name "github-actions[bot]"
