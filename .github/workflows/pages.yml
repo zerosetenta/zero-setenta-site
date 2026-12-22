@@ -4,16 +4,16 @@ on:
     branches: [main]
     paths-ignore: [".github/pages-status.txt"]
   workflow_dispatch:
-permissions:
-  contents: write
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      "id-token": write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
